@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: pactly
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      # Fixed connector key for the public demo account, so the MCP link you submit never changes.
+      - key: DEMO_API_KEY
+        value: pk_demo_pactly_2026
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pactly-db
+          property: connectionString
+
+databases:
+  - name: pactly-db
+    plan: free
+    databaseName: pactly
