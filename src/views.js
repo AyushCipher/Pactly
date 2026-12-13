@@ -21,7 +21,7 @@ export function layout({ title, body, user, wide = false, bodyClass = '', head =
 <title>${esc(title)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/app.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231d4d3c'/><path d='M9 17l5 5 9-11' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 ${head}</head><body class="${bodyClass}">
 ${user ? `<header class="topbar"><div class="wrap ${wide ? 'wide' : ''}">
@@ -174,7 +174,7 @@ export function editorPage({ user, p, baseUrl }) {
   </div>
 </main>
 <script>window.PROPOSAL = ${JSON.stringify({ id: p.id, sections: p.sections, lineItems: p.lineItems, locked }).replace(/</g, '\\u003c')};</script>
-<script src="/static/editor.js"></script>` });
+<script src="/editor.js"></script>` });
 }
 
 export function publicPage({ p, owner, isOwner, justActed = '' }) {

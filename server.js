@@ -17,9 +17,17 @@ app.disable('x-powered-by');
 
 const baseUrlOf = (req) => (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
 
+// Storage is set up once per process. On Vercel each cold start runs this on the first request.
+let ready;
+app.use(async (_req, _res, next) => {
+  try { await (ready ||= initDb().then(seed)); next(); }
+  catch (e) { ready = undefined; next(e); }
+});
+
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false, limit: '200kb' }));
-app.use('/static', express.static('public', { maxAge: '1h' }));
+// Served at the site root, which matches how Vercel serves the public/ folder.
+app.use(express.static('public', { maxAge: '1h', index: false }));
 
 // MCP endpoint (authenticated by the secret key in the URL, not by cookie).
 mountMcp(app, baseUrlOf);
@@ -146,7 +154,11 @@ app.post('/p/:id/decline', clientAction(declineProposal, 'declined'));
 app.use((req, res) => page(res, V.notFoundPage(req.user), 404));
 app.use((err, _req, res, _next) => { console.error(err); res.status(500).type('text').send('Something went wrong.'); });
 
-const port = process.env.PORT || 3000;
-await initDb();
-await seed();
-app.listen(port, () => console.log(`Pactly running on http://localhost:${port}`));
+// Vercel imports the app and runs it as a function; everywhere else it is a normal server.
+if (!process.env.VERCEL) {
+  const port = process.env.PORT || 3000;
+  await (ready ||= initDb().then(seed));
+  app.listen(port, () => console.log(`Pactly running on http://localhost:${port}`));
+}
+
+export default app;

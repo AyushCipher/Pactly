@@ -54,6 +54,9 @@ class PgBackend {
 }
 
 export async function initDb() {
+  if (!process.env.DATABASE_URL && process.env.VERCEL) {
+    throw new Error('DATABASE_URL is not set. Vercel has no writable disk: add a Postgres connection string (e.g. Neon) in Project Settings → Environment Variables.');
+  }
   backend = process.env.DATABASE_URL
     ? new PgBackend(process.env.DATABASE_URL)
     : new FileBackend(process.env.DATA_FILE || path.resolve('data/db.json'));
